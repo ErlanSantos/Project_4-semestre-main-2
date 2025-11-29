@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petal's - Floricultura</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>🌸</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../src/api-client.js"></script>
+    <style>
+        .gradiente-petalas {
+            background: linear-gradient(135deg, #cce7ff 0%, #ffffff 50%, #ffd6e0 100%);
+            min-height: 100vh;
+        }
+        .card-produto {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(200, 150, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .card-produto:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .blur-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 250, 255, 0.98) 100%);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .btn-azul-bebe {
+            background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-azul-bebe:hover {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+        /* Acessibilidade */
+        button:focus, a:focus {
+            outline: 3px solid #3b82f6;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body class="gradiente-petalas">
+    <!-- Skip link para acessibilidade -->
+    <a href="#conteudo-principal" class="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:bg-blue-500 focus:text-white focus:p-2 focus:z-50">
+        Ir para o conteúdo principal
+    </a>
+
+    <!-- HEADER COM LOGIN/CADASTRO -->
+    <header class="blur-card sticky top-0 z-50" role="banner">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-400 to-blue-500 rounded-full flex items-center justify-center shadow-md" aria-label="Logo Petal's">
+                        <span class="text-white text-lg font-bold">🌸</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Petal's</h1>
+                        <p class="text-xs text-gray-600 font-medium">Floricultura & Decoração</p>
+                    </div>
+                </div>
+
+                <!-- Menu Login/Cadastro - DINÂMICO -->
+                <nav class="flex items-center space-x-6" id="headerMenu" role="navigation" aria-label="Menu principal">
+                    <!-- Link para Flores no canto superior direito -->
+                    <a href="produtos.html" class="text-blue-700 hover:text-blue-900 font-bold transition-colors focus:outline-none" aria-label="Ver todas as flores">
+                        🌸 Flores
+                    </a>
+                    <a href="login.html" class="text-blue-700 hover:text-blue-900 font-bold transition-colors focus:outline-none">
+                        Entrar
+                    </a>
+                    <a href="cadastro.html" 
+                       class="btn-azul-bebe px-6 py-2 rounded-full font-bold shadow-lg transition-all duration-300 focus:outline-none hover:shadow-xl">
+                        Cadastrar
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- BANNER PROMOCIONAL -->
+    <section class="py-12 px-4" id="conteudo-principal">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold text-gray-800 mb-4">Bem-vindo à Petal's</h2>
+            <p class="text-xl text-gray-600 mb-8">Flores que encantam corações 💐</p>
+            
+            <div class="bg-white rounded-2xl p-8 max-w-4xl mx-auto shadow-lg border-2 border-blue-100">
+                <h3 class="text-2xl font-bold text-blue-600 mb-4">🎉 Promoções Especiais!</h3>
+                <p class="text-gray-700 mb-6">Faça login para desbloquear ofertas exclusivas e poder comprar nossos produtos</p>
+                
+                <!-- Indicador de status login - DINÂMICO -->
+                <div id="statusLogin" class="bg-blue-100 border-l-4 border-blue-500 rounded-lg p-4 mb-6" role="alert" aria-live="polite">
+                    <div class="flex items-center justify-center space-x-2">
+                        <span class="text-blue-600">🔒</span>
+                        <span class="text-blue-800 font-semibold">Faça login para comprar</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FLORES EM DESTAQUE -->
+    <section class="py-12 px-4 bg-white/50">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">🌸 Flores em Destaque</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+                
+                <!-- Flor 1 -->
+                <div class="card-produto rounded-2xl p-6 text-center">
+                    <div class="w-24 h-24 bg-gradient-to-br from-red-200 to-pink-300 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-3xl">🌹</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Rosas Vermelhas</h3>
+                    <p class="text-gray-600 text-sm mb-4">12 unidades frescas</p>
+                    <div class="flex justify-center items-center space-x-2 mb-4">
+                        <span class="text-xl font-bold text-blue-600">R$ 89,90</span>
+                    </div>
+                    <button onclick="solicitarLogin()" 
+                            class="w-full btn-azul-bebe py-2 rounded-xl font-semibold shadow-lg transition-all duration-300 text-sm focus:outline-none"
+                            aria-label="Fazer login para comprar Rosas Vermelhas">
+                        🔒 Fazer Login para Comprar
+                    </button>
+                </div>
+
+                <!-- Flor 2 -->
+                <div class="card-produto rounded-2xl p-6 text-center">
+                    <div class="w-24 h-24 bg-gradient-to-br from-yellow-200 to-orange-200 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-3xl">🌻</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Girassóis</h3>
+                    <p class="text-gray-600 text-sm mb-4">Buquê com 6 unidades</p>
+                    <div class="flex justify-center items-center space-x-2 mb-4">
+                        <span class="text-xl font-bold text-blue-600">R$ 67,90</span>
+                    </div>
+                    <button onclick="solicitarLogin()" 
+                            class="w-full btn-azul-bebe py-2 rounded-xl font-semibold shadow-lg transition-all duration-300 text-sm focus:outline-none"
+                            aria-label="Fazer login para comprar Girassóis">
+                        🔒 Fazer Login para Comprar
+                    </button>
+                </div>
+
+                <!-- Flor 3 -->
+                <div class="card-produto rounded-2xl p-6 text-center">
+                    <div class="w-24 h-24 bg-gradient-to-br from-purple-200 to-pink-200 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-3xl">💐</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Arranjo Primavera</h3>
+                    <p class="text-gray-600 text-sm mb-4">Mix de flores da estação</p>
+                    <div class="flex justify-center items-center space-x-2 mb-4">
+                        <span class="text-xl font-bold text-blue-600">R$ 129,90</span>
+                    </div>
+                    <button onclick="solicitarLogin()" 
+                            class="w-full btn-azul-bebe py-2 rounded-xl font-semibold shadow-lg transition-all duration-300 text-sm focus:outline-none"
+                            aria-label="Fazer login para comprar Arranjo Primavera">
+                        🔒 Fazer Login para Comprar
+                    </button>
+                </div>
+
+                <!-- Flor 4 -->
+                <div class="card-produto rounded-2xl p-6 text-center">
+                    <div class="w-24 h-24 bg-gradient-to-br from-green-200 to-blue-200 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-3xl">🌷</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Tulipas Coloridas</h3>
+                    <p class="text-gray-600 text-sm mb-4">Seleção especial</p>
+                    <div class="flex justify-center items-center space-x-2 mb-4">
+                        <span class="text-xl font-bold text-blue-600">R$ 94,90</span>
+                    </div>
+                    <button onclick="solicitarLogin()" 
+                            class="w-full btn-azul-bebe py-2 rounded-xl font-semibold shadow-lg transition-all duration-300 text-sm focus:outline-none"
+                            aria-label="Fazer login para comprar Tulipas Coloridas">
+                        🔒 Fazer Login para Comprar
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="text-center mt-8">
+                <a href="produtos.html" class="btn-azul-bebe px-8 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 inline-block focus:outline-none">
+                    Ver Todas as Flores
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t-2 border-blue-100 py-8 px-4 mt-12" role="contentinfo">
+        <div class="container mx-auto text-center">
+            <p class="text-gray-600">&copy; 2024 Petal's Floricultura. Todos os direitos reservados.</p>
+            <p class="text-gray-500 text-sm mt-2">Feito com 💖 para amantes de flores</p>
+        </div>
+    </footer>
+
+    <!-- CHATBOT -->
+    <div id="chatbotContainer" class="fixed bottom-6 right-6 sm:right-6 sm:left-auto left-1/2 transform -translate-x-1/2 sm:translate-x-0 z-50" role="region" aria-label="Assistente de chat">
+        <!-- Botão do Chat -->
+        <button id="chatbotToggle" 
+                class="bg-blue-500 text-white w-16 h-16 rounded-full shadow-2xl flex items-center justify-center hover:bg-blue-600 transition-all duration-300 focus:outline-none"
+                aria-label="Abrir chat da Petal's"
+                aria-expanded="false"
+                aria-controls="chatbotWindow">
+            <span class="text-2xl">💬</span>
+        </button>
+
+        <!-- Janela do Chat -->
+        <div id="chatbotWindow" 
+             class="absolute bottom-20 right-0 sm:right-0 sm:w-80 w-[92vw] max-w-[420px] sm:max-w-none h-[55vh] sm:h-96 bg-white rounded-2xl shadow-2xl hidden flex-col border border-gray-200 overflow-hidden" 
+             role="dialog"
+             aria-label="Chat com Petal's Assistente"
+             aria-hidden="true"
+             style="max-height: calc(100vh - 120px);">
+            
+            <!-- Header do Chat -->
+            <div class="bg-blue-500 text-white p-4 rounded-t-2xl flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xl">🌸</span>
+                    <div>
+                        <h3 class="font-semibold">Petal's Assistente</h3>
+                        <p class="text-xs opacity-80">Online</p>
+                    </div>
+                </div>
+                <button id="chatbotClose" class="text-white hover:text-gray-200 focus:outline-none" aria-label="Fechar chat">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Área de Mensagens -->
+            <div id="chatbotMessages" class="flex-1 p-4 overflow-y-auto space-y-3 min-h-0" style="display: flex; flex-direction: column;">
+                <div class="bg-blue-50 rounded-2xl p-3 max-w-[80%]">
+                    <p class="text-sm">Olá! Sou a assistente virtual da Petal's 🌸 Como posso ajudar?</p>
+                </div>
+            </div>
+
+            <!-- Input de Mensagem -->
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex space-x-2">
+                    <input type="text" 
+                           id="chatbotInput" 
+                           placeholder="Digite sua mensagem..."
+                           class="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    <button id="chatbotSend" 
+                            class="bg-blue-500 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors focus:outline-none"
+                            aria-label="Enviar mensagem">
+                        ➤
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 text-center mt-2">
+                    Pergunte sobre horários, entrega, produtos...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de Autenticação e Produtos
+        let usuarioLogado = null;
+        let carrinho = JSON.parse(localStorage.getItem('carrinhoPetalas')) || [];
+
+        // Verifica se usuário está logado
+        function verificarLogin() {
+            const usuarioSalvo = localStorage.getItem('usuarioPetalas');
+            const estaLogado = localStorage.getItem('estaLogado');
+            
+            if (usuarioSalvo && estaLogado === 'true') {
+                usuarioLogado = JSON.parse(usuarioSalvo);
+                atualizarHeader();
+                liberarBotoesCompra();
+            } else {
+                bloquearBotoesCompra();
+            }
+        }
+
+        // Atualiza header quando usuário está logado
+        function atualizarHeader() {
+            const headerMenu = document.getElementById('headerMenu');
+            const statusLogin = document.getElementById('statusLogin');
+            
+            if (headerMenu && usuarioLogado) {
+                headerMenu.innerHTML = `
+                    <a href="produtos.html" class="text-blue-700 hover:text-blue-900 font-bold transition-colors focus:outline-none">
+                        🌸 Flores
+                    </a>
+                    <span class="text-blue-800 font-bold">👋 Olá, ${usuarioLogado.nome}</span>
+                    <a href="carrinho.html" class="btn-azul-bebe px-4 py-2 rounded-full font-bold shadow-lg transition-all duration-300 hover:shadow-xl">
+                        🛒 Carrinho (${carrinho.length})
+                    </a>
+                    <button onclick="sair()" class="text-blue-700 hover:text-blue-900 font-bold transition-colors focus:outline-none">
+                        Sair
+                    </button>
+                `;
+            }
+
+            // Atualiza banner promocional
+            if (statusLogin && usuarioLogado) {
+                statusLogin.innerHTML = `
+                    <div class="flex items-center justify-center space-x-2">
+                        <span class="text-blue-600">✅</span>
+                        <span class="text-blue-800 font-semibold">Login realizado! Agora você pode comprar 🎉</span>
+                    </div>
+                `;
+                statusLogin.className = 'bg-blue-100 border border-blue-400 rounded-lg p-4 mb-6';
+            }
+        }
+
+        // Libera botões de compra quando logado
+        function liberarBotoesCompra() {
+            const botoes = document.querySelectorAll('button[onclick="solicitarLogin()"]');
+            botoes.forEach((botao, index) => {
+                const produtoElement = botao.closest('.card-produto');
+                const nome = produtoElement.querySelector('h3').textContent;
+                const preco = produtoElement.querySelector('.text-xl').textContent;
+                
+                botao.innerHTML = '🛒 Adicionar ao Carrinho';
+                botao.onclick = function() {
+                    adicionarAoCarrinho(nome, preco, index + 1);
+                };
+                botao.className = 'w-full btn-azul-bebe py-2 rounded-xl font-semibold shadow-lg transition-all duration-300 text-sm';
+            });
+        }
+
+        // Bloqueia botões de compra quando não logado
+        function bloquearBotoesCompra() {
+            const botoes = document.querySelectorAll('button[onclick*="adicionarAoCarrinho"]');
+            botoes.forEach(botao => {
+                botao.innerHTML = '🔒 Fazer Login para Comprar';
+                botao.onclick = function() { solicitarLogin(); };
+                botao.className = 'w-full btn-azul-bebe py-2 rounded-xl font-semibold shadow-lg transition-all duration-300 text-sm';
+            });
+        }
+
+        // Adiciona produto ao carrinho
+        function adicionarAoCarrinho(nome, preco, produtoId) {
+            if (!usuarioLogado) {
+                solicitarLogin();
+                return;
+            }
+            const produto = {
+                id: produtoId,
+                nome: nome,
+                preco: preco,
+                precoNumerico: parseFloat(preco.replace('R$ ', '').replace(',', '.')),
+                quantidade: 1,
+                emoji: obterEmojiProduto(nome),
+                data: new Date().toISOString()
+            };
+
+            // Verifica se produto já está no carrinho
+            const produtoExistente = carrinho.find(p => p.id === produtoId);
+            if (produtoExistente) {
+                produtoExistente.quantidade += 1;
+            } else {
+                carrinho.push(produto);
+            }
+            
+            localStorage.setItem('carrinhoPetalas', JSON.stringify(carrinho));
+            
+            // Atualiza contador do carrinho no header
+            atualizarHeader();
+            
+            // Efeito visual
+            const botao = event.target;
+            const originalText = botao.innerHTML;
+            botao.innerHTML = '✅ Adicionado!';
+            botao.className = 'w-full bg-blue-500 text-white py-2 rounded-xl font-semibold shadow-lg transition-all duration-300 text-sm';
+            
+            setTimeout(() => {
+                botao.innerHTML = originalText;
+                botao.className = 'w-full btn-azul-bebe py-2 rounded-xl font-semibold shadow-lg transition-all duration-300 text-sm';
+            }, 2000);
+
+            alert(`"${nome}" adicionado ao carrinho! 🛒\nTotal no carrinho: ${carrinho.length} itens`);
+        }
+
+        // Obtém emoji baseado no nome do produto
+        function obterEmojiProduto(nome) {
+            if (nome.includes('Rosa')) return '🌹';
+            if (nome.includes('Girassol')) return '🌻';
+            if (nome.includes('Arranjo')) return '💐';
+            if (nome.includes('Tulipa')) return '🌷';
+            return '🌸';
+        }
+
+        // Solicita login
+        function solicitarLogin() {
+            if(confirm('Para comprar nossos produtos, você precisa estar logado. Deseja fazer login agora?')) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Logout
+        function sair() {
+            if(confirm('Deseja realmente sair?')) {
+                localStorage.removeItem('usuarioPetalas');
+                localStorage.setItem('estaLogado', 'false');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Chatbot com OpenAI + ML com Fallback Automático
+        class ChatbotPetalasIA {
+            constructor() {
+                this.fallbackResponses = new Map();
+                this.historico = [];
+                this.inicializarFallback();
+            }
+
+            inicializarFallback() {
+                this.fallbackResponses.set('saudacao', [
+                    'Olá! 🌸 Bem-vindo à Petal\'s Floricultura!',
+                    'Oi! Como posso ajudar você hoje?',
+                    'Olá! Em que posso ser útil?'
+                ]);
+
+                this.fallbackResponses.set('horario', [
+                    'Funcionamos de Segunda a Sábado, das 8h às 18h!',
+                    'Nosso horário é Segunda a Sábado: 8h às 18h'
+                ]);
+
+                this.fallbackResponses.set('entrega', [
+                    'Entregamos em toda a cidade! Frete é R$ 5,00 por KM rodado 🚗',
+                    'Fazemos delivery! Calculamos o frete por KM (R$ 5,00/km)'
+                ]);
+
+                this.fallbackResponses.set('pagamento', [
+                    'Aceitamos PIX, cartão de crédito, débito e dinheiro! 💳',
+                    'PIX, cartão e dinheiro são nossas formas de pagamento'
+                ]);
+
+                this.fallbackResponses.set('produtos', [
+                    'Temos rosas, girassóis, orquídeas, tulipas e muito mais! 🌹🌻',
+                    'Variedade completa de flores na página "Produtos"'
+                ]);
+
+                this.fallbackResponses.set('contato', [
+                    'WhatsApp: (11) 99999-9999 📱',
+                    'Email: contato@petals.com ✉️'
+                ]);
+
+                this.fallbackResponses.set('default', [
+                    'Desculpe, não entendi. Pode reformular? 😊',
+                    'Não tenho essa informação. Pergunte sobre horários, entrega, produtos ou flores!'
+                ]);
+            }
+
+            identificarTema(mensagem) {
+                const msg = mensagem.toLowerCase();
+                
+                if (this.contemPalavra(msg, ['oi', 'olá', 'ola', 'bom dia', 'boa tarde'])) return 'saudacao';
+                if (this.contemPalavra(msg, ['horário', 'horario', 'funciona', 'aberto'])) return 'horario';
+                if (this.contemPalavra(msg, ['entrega', 'frete', 'delivery', 'entregam'])) return 'entrega';
+                if (this.contemPalavra(msg, ['pagamento', 'pix', 'cartão', 'cartao', 'dinheiro'])) return 'pagamento';
+                if (this.contemPalavra(msg, ['flor', 'flores', 'rosa', 'girassol', 'orquídea', 'tulipa', 'lirio', 'buquê', 'produto', 'planta'])) return 'produtos';
+                if (this.contemPalavra(msg, ['contato', 'telefone', 'whatsapp', 'email'])) return 'contato';
+                
+                return null;
+            }
+
+            contemPalavra(texto, palavras) {
+                return palavras.some(palavra => texto.includes(palavra));
+            }
+
+            obterRespostaLocal(tipo) {
+                const respostas = this.fallbackResponses.get(tipo) || this.fallbackResponses.get('default');
+                return respostas[Math.floor(Math.random() * respostas.length)];
+            }
+
+            async obterRespostaIA(mensagem) {
+                try {
+                    const usuarioIdEnviar = usuarioLogado?.id || null;
+                    console.log(`📤 Enviando para API - usuarioId: ${usuarioIdEnviar}`);
+                    
+                    const response = await fetch('/api/chatbot', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        mode: 'cors',
+                        credentials: 'include',
+                        body: JSON.stringify({ 
+                            mensagem: mensagem,
+                            usuarioId: usuarioIdEnviar
+                        })
+                    });
+
+                    if (!response.ok) {
+                        console.warn(`⚠️ API retornou status ${response.status}`);
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    
+                    const dados = await response.json();
+                    console.log('✅ Resposta da API:', dados);
+                    
+                    if (dados.sucesso && dados.chatbot?.mensagem) {
+                        return {
+                            mensagem: dados.chatbot.mensagem,
+                            tipo: dados.chatbot.tipo || 'api',
+                            sucesso: true
+                        };
+                    }
+                    throw new Error('Resposta inválida da API');
+                } catch (erro) {
+                    console.warn('⚠️ API não disponível, usando fallback local:', erro.message);
+                    return null;
+                }
+            }
+
+            async processar(mensagem) {
+                // Tentar IA (OpenAI ou ML do backend)
+                const respostaIA = await this.obterRespostaIA(mensagem);
+                
+                if (respostaIA) {
+                    return respostaIA;
+                }
+
+                // Fallback: resposta local baseada em tema
+                const tema = this.identificarTema(mensagem);
+                const mensagemLocal = this.obterRespostaLocal(tema || 'default');
+
+                return {
+                    mensagem: mensagemLocal,
+                    tipo: 'local',
+                    sucesso: true
+                };
+            }
+        }
+
+        // Inicialização do Chatbot UI
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sistema de login
+            verificarLogin();
+
+            // Chatbot com IA
+            const chatbotIA = new ChatbotPetalasIA();
+            const toggleBtn = document.getElementById('chatbotToggle');
+            const closeBtn = document.getElementById('chatbotClose');
+            const chatWindow = document.getElementById('chatbotWindow');
+            const sendBtn = document.getElementById('chatbotSend');
+            const chatInput = document.getElementById('chatbotInput');
+            const messagesContainer = document.getElementById('chatbotMessages');
+
+            toggleBtn.addEventListener('click', () => {
+                chatWindow.classList.toggle('hidden');
+                const isExpanded = !chatWindow.classList.contains('hidden');
+                toggleBtn.setAttribute('aria-expanded', isExpanded);
+                chatWindow.setAttribute('aria-hidden', !isExpanded);
+                if (isExpanded) chatInput.focus();
+            });
+
+            closeBtn.addEventListener('click', () => {
+                chatWindow.classList.add('hidden');
+                toggleBtn.setAttribute('aria-expanded', false);
+                chatWindow.setAttribute('aria-hidden', true);
+            });
+
+            function mostrarIndicadorCarregamento() {
+                const loader = document.createElement('div');
+                loader.className = 'bg-gray-100 rounded-2xl p-3 max-w-[80%]';
+                loader.innerHTML = '<p class="text-sm text-gray-500">✨ Respondendo...</p>';
+                loader.id = 'chatbot-loader';
+                messagesContainer.appendChild(loader);
+                // Força o navegador a fazer layout antes do scroll
+                requestAnimationFrame(() => {
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                });
+                return loader;
+            }
+
+            async function enviarMensagem() {
+                const mensagem = chatInput.value.trim();
+                if (!mensagem) return;
+
+                // Desabilitar input enquanto processa
+                chatInput.disabled = true;
+                sendBtn.disabled = true;
+
+                // Mensagem do usuário
+                const userMsg = document.createElement('div');
+                userMsg.className = 'bg-blue-500 text-white rounded-2xl p-3 max-w-[80%] ml-auto';
+                userMsg.innerHTML = `<p class="text-sm">${mensagem}</p>`;
+                messagesContainer.appendChild(userMsg);
+
+                // Scroll imediato
+                requestAnimationFrame(() => {
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                });
+
+                // Indicador de carregamento
+                const loader = mostrarIndicadorCarregamento();
+
+                // Limpar input
+                chatInput.value = '';
+
+                try {
+                    // Obter resposta (IA ou fallback)
+                    const resposta = await chatbotIA.processar(mensagem);
+
+                    // Remover loader
+                    if (loader) loader.remove();
+
+                    // Mostrar resposta
+                    const botMsg = document.createElement('div');
+                    botMsg.className = 'bg-gray-100 rounded-2xl p-3 max-w-[80%]';
+                    
+                    // Badge do tipo de resposta
+                    const badge = resposta.tipo === 'openai' ? '🤖 IA' : 
+                                  resposta.tipo === 'api' ? '🧠 ML' : 
+                                  '💾 Local';
+                    
+                    botMsg.innerHTML = `<p class="text-sm">${resposta.mensagem}</p><p class="text-xs text-gray-500 mt-1">${badge}</p>`;
+                    messagesContainer.appendChild(botMsg);
+
+                    // Scroll para baixo com requestAnimationFrame
+                    requestAnimationFrame(() => {
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    });
+                } catch (erro) {
+                    console.error('Erro:', erro);
+                    if (loader) loader.remove();
+                    
+                    const errMsg = document.createElement('div');
+                    errMsg.className = 'bg-red-100 rounded-2xl p-3 max-w-[80%] border border-red-300';
+                    errMsg.innerHTML = '<p class="text-sm text-red-700">❌ Erro ao processar. Tente novamente.</p>';
+                    messagesContainer.appendChild(errMsg);
+                    
+                    requestAnimationFrame(() => {
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    });
+                } finally {
+                    // Reabilitar input
+                    chatInput.disabled = false;
+                    sendBtn.disabled = false;
+                    chatInput.focus();
+                }
+            }
+
+            sendBtn.addEventListener('click', enviarMensagem);
+            
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    enviarMensagem();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

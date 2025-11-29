@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produtos - Petal's</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>🌸</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../src/api-client.js"></script>
+    <style>
+        .gradiente-petalas {
+            background: linear-gradient(135deg, #cce7ff 0%, #ffffff 50%, #ffd6e0 100%);
+            min-height: 100vh;
+        }
+        .card-produto {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(200, 150, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .card-produto:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .blur-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 250, 255, 0.98) 100%);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .btn-azul-bebe {
+            background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-azul-bebe:hover {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+        /* Acessibilidade */
+        button:focus, a:focus, input:focus, select:focus {
+            outline: 3px solid #3b82f6;
+            outline-offset: 2px;
+        }
+        /* Mensagens */
+        .mensagem-erro {
+            background-color: #fee;
+            border-left: 4px solid #f44;
+            color: #c33;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .mensagem-sucesso {
+            background-color: #efe;
+            border-left: 4px solid #4f4;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body class="gradiente-petalas">
+    <!-- Skip link para acessibilidade -->
+    <a href="#conteudo-principal" class="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:bg-blue-500 focus:text-white focus:p-2 focus:z-50">
+        Ir para o conteúdo principal
+    </a>
+
+    <!-- HEADER -->
+    <header class="blur-card sticky top-0 z-50" role="banner">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <a href="index.html" class="flex items-center space-x-3 focus:outline-none" aria-label="Voltar para página inicial">
+                            <div class="w-12 h-12 bg-gradient-to-r from-blue-400 to-blue-500 rounded-full flex items-center justify-center shadow-md" aria-label="Logo Petal's">
+                                <span class="text-white text-lg font-bold">🌸</span>
+                            </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800">Petal's</h1>
+                            <p class="text-xs text-gray-600 font-medium">Floricultura & Decoração</p>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Menu -->
+                <nav class="flex items-center space-x-6" id="headerMenu" role="navigation" aria-label="Menu principal">
+                    <!-- Será preenchido via JavaScript -->
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- BARRA DE PESQUISA E FILTROS -->
+    <section class="py-6 px-4">
+        <div class="container mx-auto max-w-6xl">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <!-- Barra de Pesquisa -->
+                <div class="flex-1 w-full md:max-w-md">
+                    <label for="campoPesquisa" class="block text-sm font-semibold text-gray-700 mb-2">Pesquisar</label>
+                    <input type="text" id="campoPesquisa" placeholder="🔍 Digite o nome da flor..." 
+                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           aria-label="Pesquisar produtos">
+                </div>
+
+                <!-- Filtros -->
+                <div class="flex gap-2 flex-wrap">
+                    <div>
+                        <label for="filtroCategoria" class="block text-sm font-semibold text-gray-700 mb-2">Categoria</label>
+                        <select id="filtroCategoria" class="px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Filtrar por categoria">
+                            <option value="">Todas as Categorias</option>
+                            <option value="rosas">Rosas</option>
+                            <option value="buques">Buquês</option>
+                            <option value="arranjos">Arranjos</option>
+                            <option value="vasos">Plantas em Vaso</option>
+                            <option value="presentes">Presentes</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filtroPreco" class="block text-sm font-semibold text-gray-700 mb-2">Preço</label>
+                        <select id="filtroPreco" class="px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Filtrar por preço">
+                            <option value="">Qualquer Preço</option>
+                            <option value="0-50">Até R$ 50</option>
+                            <option value="50-100">R$ 50 - R$ 100</option>
+                            <option value="100-200">R$ 100 - R$ 200</option>
+                            <option value="200+">Acima de R$ 200</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section class="py-8 px-4" id="conteudo-principal">
+        <div class="container mx-auto max-w-6xl">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">🌸 Nossos Produtos</h2>
+            <p class="text-center text-gray-600 mb-8">Encontre a flor perfeita para cada momento especial 💐</p>
+
+            <!-- Mensagem de feedback -->
+            <div id="mensagem-feedback" role="alert" aria-live="polite" aria-atomic="true" class="mb-4"></div>
+
+            <div id="contadorProdutos" class="text-center text-gray-600 mb-6 font-semibold" role="status" aria-live="polite"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="gridProdutos">
+                <!-- Produtos serão carregados via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Dados dos produtos (fallback local)
+        const produtos = [
+            {
+                id: 1,
+                nome: "Rosas Vermelhas Premium",
+                categoria: "rosas",
+                preco: 89.90,
+                descricao: "Buquê com 12 rosas vermelhas frescas e importadas",
+                emoji: "🌹",
+                // imagem removida — usamos emojis
+                destaque: true
+            },
+            {
+                id: 2,
+                nome: "Arranjo Primavera",
+                categoria: "arranjos",
+                preco: 129.90,
+                descricao: "Mix de flores da estação em vaso decorativo artesanal",
+                emoji: "💐",
+                // imagem removida — usamos emojis
+                destaque: true
+            },
+            {
+                id: 3,
+                nome: "Girassóis da Alegria",
+                categoria: "buques",
+                preco: 67.90,
+                descricao: "Buquê com 6 girassóis e folhagem natural",
+                emoji: "🌻",
+                // imagem removida — usamos emojis
+                destaque: false
+            },
+            {
+                id: 4,
+                nome: "Tulipas Coloridas",
+                categoria: "buques",
+                preco: 94.90,
+                descricao: "Seleção especial de tulipas em cores variadas",
+                emoji: "🌷",
+                // imagem removida — usamos emojis
+                destaque: true
+            },
+            {
+                id: 5,
+                nome: "Orquídea Branca Elegante",
+                categoria: "vasos",
+                preco: 156.90,
+                descricao: "Vaso com orquídea phalaenopsis branca premium",
+                emoji: "🥀",
+                // imagem removida — usamos emojis
+                destaque: false
+            },
+            {
+                id: 6,
+                nome: "Lírios da Paz",
+                categoria: "arranjos",
+                preco: 112.90,
+                descricao: "Arranjo com lírios brancos e folhagens verdes",
+                emoji: "💮",
+                // imagem removida — usamos emojis
+                destaque: true
+            },
+            {
+                id: 7,
+                nome: "Mini Rosas Coloridas",
+                categoria: "vasos",
+                preco: 45.90,
+                descricao: "Vaso com mini rosas em cores variadas",
+                emoji: "🌺",
+                // imagem removida — usamos emojis
+                destaque: false
+            },
+            {
+                id: 8,
+                nome: "Buquê Romântico",
+                categoria: "buques",
+                preco: 199.90,
+                descricao: "Buquê premium com rosas vermelhas e brancas",
+                emoji: "💖",
+                // imagem removida — usamos emojis
+                destaque: true
+            },
+            {
+                id: 9,
+                nome: "Cactos Decorativos",
+                categoria: "vasos",
+                preco: 35.90,
+                descricao: "Kit com 3 cactos em vasos decorativos",
+                emoji: "🌵",
+                // imagem removida — usamos emojis
+                destaque: false
+            },
+            {
+                id: 10,
+                nome: "Arranjo Corporativo",
+                categoria: "arranjos",
+                preco: 189.90,
+                descricao: "Arranjo sofisticado para ambiente corporativo",
+                emoji: "🏢",
+                // imagem removida — usamos emojis
+                destaque: false
+            },
+            {
+                id: 11,
+                nome: "Rosas Cor-de-Rosa",
+                categoria: "rosas",
+                preco: 79.90,
+                descricao: "Buquê com 12 rosas cor-de-rosa delicadas",
+                emoji: "🌹",
+                // imagem removida — usamos emojis
+                destaque: false
+            },
+            {
+                id: 12,
+                nome: "Kit Presente Amor",
+                categoria: "presentes",
+                preco: 149.90,
+                descricao: "Buquê + chocolate + cartão personalizado",
+                emoji: "🎁",
+                // imagem removida — usamos emojis
+                destaque: true
+            }
+        ];
+
+        let usuarioLogado = null;
+        let carrinho = JSON.parse(localStorage.getItem('carrinhoPetalas')) || [];
+        let produtosFiltrados = [...produtos];
+
+        // Carrega a página
+        async function carregarPagina() {
+            const usuarioSalvo = localStorage.getItem('usuarioPetalas');
+            if (usuarioSalvo) {
+                usuarioLogado = JSON.parse(usuarioSalvo);
+            }
+            
+            // Carregar produtos da API
+            try {
+                const resultado = await petalsAPI.listarProdutos();
+                // Suportar duas formas: quando a API devolve um array diretamente,
+                // ou quando devolve um objeto { sucesso:true, produtos: [...] }
+                if (Array.isArray(resultado)) {
+                    produtos = resultado;
+                    produtosFiltrados = [...produtos];
+                } else if (resultado && resultado.sucesso && Array.isArray(resultado.produtos)) {
+                    produtos = resultado.produtos || [];
+                    produtosFiltrados = [...produtos];
+                }
+            } catch (error) {
+                console.warn('Erro ao carregar produtos da API, usando lista local:', error);
+                // Se houver erro, mantém os produtos locais como fallback
+            }
+            
+            atualizarHeader();
+            renderizarProdutos();
+            configurarFiltros();
+        }
+
+        // Renderiza os produtos
+        function renderizarProdutos() {
+            const gridProdutos = document.getElementById('gridProdutos');
+            const contador = document.getElementById('contadorProdutos');
+            
+            gridProdutos.innerHTML = '';
+            
+            produtosFiltrados.forEach(produto => {
+                const produtoHTML = `
+                    <div class="card-produto rounded-2xl p-6 text-center">
+                        ${produto.destaque ? '<span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full absolute -top-2 -right-2">🔥</span>' : ''}
+                                <div class="w-32 h-32 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full mx-auto mb-4 flex items-center justify-center">
+                                    <span class="text-4xl">${produto.emoji}</span>
+                                </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${produto.nome}</h3>
+                        <p class="text-gray-600 mb-4 text-sm">${produto.descricao}</p>
+                        <div class="flex justify-center items-center space-x-2 mb-4">
+                            <span class="text-2xl font-bold text-blue-600">R$ ${produto.preco.toFixed(2).replace('.', ',')}</span>
+                        </div>
+                        <button onclick="adicionarAoCarrinho(${produto.id})" 
+                                class="w-full btn-azul-bebe py-3 rounded-xl font-semibold shadow-lg transition-all duration-300">
+                            ${usuarioLogado ? '🛒 Adicionar ao Carrinho' : '🔒 Fazer Login para Comprar'}
+                        </button>
+                    </div>
+                `;
+                gridProdutos.innerHTML += produtoHTML;
+            });
+
+            contador.textContent = `${produtosFiltrados.length} produto(s) encontrado(s)`;
+        }
+
+        // Configura os filtros
+        function configurarFiltros() {
+            const campoPesquisa = document.getElementById('campoPesquisa');
+            const filtroCategoria = document.getElementById('filtroCategoria');
+            const filtroPreco = document.getElementById('filtroPreco');
+
+            campoPesquisa.addEventListener('input', filtrarProdutos);
+            filtroCategoria.addEventListener('change', filtrarProdutos);
+            filtroPreco.addEventListener('change', filtrarProdutos);
+        }
+
+        // Filtra os produtos
+        function filtrarProdutos() {
+            const termoPesquisa = document.getElementById('campoPesquisa').value.toLowerCase();
+            const categoria = document.getElementById('filtroCategoria').value;
+            const faixaPreco = document.getElementById('filtroPreco').value;
+
+            produtosFiltrados = produtos.filter(produto => {
+                // Filtro por pesquisa
+                const matchPesquisa = produto.nome.toLowerCase().includes(termoPesquisa) || 
+                                    produto.descricao.toLowerCase().includes(termoPesquisa);
+                
+                // Filtro por categoria
+                const matchCategoria = !categoria || produto.categoria === categoria;
+                
+                // Filtro por preço
+                let matchPreco = true;
+                if (faixaPreco) {
+                    const [min, max] = faixaPreco.split('-');
+                    if (max === '+') {
+                        matchPreco = produto.preco >= parseInt(min);
+                    } else {
+                        matchPreco = produto.preco >= parseInt(min) && produto.preco <= parseInt(max);
+                    }
+                }
+
+                return matchPesquisa && matchCategoria && matchPreco;
+            });
+
+            renderizarProdutos();
+        }
+
+        // Adiciona produto ao carrinho
+        function adicionarAoCarrinho(produtoId) {
+            if (!usuarioLogado) {
+                mostrarMensagem('erro', 'Faça login para adicionar produtos ao carrinho');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+                return;
+            }
+
+            const produto = produtos.find(p => p.id === produtoId);
+            const produtoExistente = carrinho.find(p => p.id === produtoId);
+
+            if (produtoExistente) {
+                produtoExistente.quantidade += 1;
+            } else {
+                carrinho.push({
+                    id: produto.id,
+                    nome: produto.nome,
+                    preco: `R$ ${produto.preco.toFixed(2).replace('.', ',')}`,
+                    precoNumerico: produto.preco,
+                    quantidade: 1,
+                    emoji: produto.emoji,
+                    data: new Date().toISOString()
+                });
+            }
+
+            localStorage.setItem('carrinhoPetalas', JSON.stringify(carrinho));
+            atualizarHeader();
+
+            // Mostra mensagem de sucesso
+            mostrarMensagem('sucesso', `"${produto.nome}" adicionado ao carrinho! 🛒`);
+        }
+
+        // Mostrar mensagem de feedback
+        function mostrarMensagem(tipo, mensagem) {
+            const container = document.getElementById('mensagem-feedback');
+            const tipoClasse = tipo === 'erro' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-green-100 text-green-800 border-green-300';
+            
+            container.innerHTML = `
+                <div class="flex items-center justify-between p-4 rounded-xl border-2 ${tipoClasse}">
+                    <span>${tipo === 'erro' ? '❌' : '✅'} ${mensagem}</span>
+                    <button onclick="this.parentElement.parentElement.innerHTML = ''" class="text-lg cursor-pointer">×</button>
+                </div>
+            `;
+            container.style.display = 'block';
+
+            // Auto-hide após 5 segundos para mensagens de sucesso
+            if (tipo === 'sucesso') {
+                setTimeout(() => {
+                    container.innerHTML = '';
+                    container.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Header dinâmico
+        function atualizarHeader() {
+            const headerMenu = document.getElementById('headerMenu');
+            if (headerMenu && usuarioLogado) {
+                headerMenu.innerHTML = `
+                    <span class="text-blue-600 font-semibold">👋 Olá, ${usuarioLogado.nome}</span>
+                    <a href="carrinho.html" class="btn-azul-bebe px-4 py-2 rounded-full font-semibold shadow-lg transition-all duration-300">
+                        🛒 Carrinho (${carrinho.length})
+                    </a>
+                    <a href="index.html" class="text-blue-600 hover:text-blue-700 font-semibold transition-colors">
+                        Início
+                    </a>
+                    <button onclick="sair()" class="text-blue-600 hover:text-blue-700 font-semibold transition-colors">
+                        Sair
+                    </button>
+                `;
+            } else if (headerMenu) {
+                headerMenu.innerHTML = `
+                    <a href="login.html" class="text-blue-600 hover:text-blue-700 font-semibold transition-colors">
+                        Entrar
+                    </a>
+                    <a href="cadastro.html" class="btn-azul-bebe px-6 py-2 rounded-full font-semibold shadow-lg transition-all duration-300">
+                        Cadastrar
+                    </a>
+                `;
+            }
+        }
+
+        // Logout
+        function sair() {
+            if(confirm('Deseja realmente sair?')) {
+                localStorage.removeItem('usuarioPetalas');
+                localStorage.setItem('estaLogado', 'false');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Inicializa a página
+        document.addEventListener('DOMContentLoaded', carregarPagina);
+    </script>
+</body>
+</html>

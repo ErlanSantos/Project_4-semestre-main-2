@@ -1,0 +1,1 @@
+{"nome":"Curl Test","email":"curltest_$(Get-Date -Format yyyyMMddHHmmss)@example.com","senha":"senha123"}

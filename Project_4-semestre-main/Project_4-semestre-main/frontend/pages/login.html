@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Petal's</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>🌸</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../src/api-client.js"></script>
+    <style>
+        .gradiente-petalas {
+            background: linear-gradient(135deg, #cce7ff 0%, #ffffff 50%, #ffd6e0 100%);
+        }
+        .card-vidro {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(200, 150, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        /* Acessibilidade - Foco visível para navegação por teclado */
+        input:focus, button:focus, a:focus {
+            outline: 3px solid #3b82f6;
+            outline-offset: 2px;
+        }
+        /* Tooltip informativo */
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        /* Mensagens de feedback */
+        .mensagem-erro {
+            background-color: #fee;
+            border-left: 4px solid #f44;
+            color: #c33;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .mensagem-sucesso {
+            background-color: #efe;
+            border-left: 4px solid #4f4;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .mensagem-info {
+            background-color: #eef;
+            border-left: 4px solid #44f;
+            color: #33c;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        /* Indicador de campos obrigatórios */
+        .obrigatorio {
+            color: #ef4444;
+        }
+        /* Animação de carregamento */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Botão social acessível */
+        .botao-social {
+            transition: all 0.3s ease;
+        }
+        .botao-social:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="gradiente-petalas min-h-screen flex items-center justify-center p-4">
+    <!-- Skip link para acessibilidade (Regra 2 - Match com sistema real) -->
+    <a href="#formulario-login" class="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:bg-blue-500 focus:text-white focus:p-2">
+        Ir para o formulário de login
+    </a>
+
+    <div class="card-vidro rounded-3xl p-8 w-full max-w-md shadow-2xl">
+        <!-- Logo e título -->
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 bg-gradient-to-r from-pink-400 to-blue-400 rounded-full mx-auto flex items-center justify-center" aria-label="Logo Petal's">
+                <span class="text-white text-xl font-bold">🌸</span>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800 mt-4">Seja bem-vindo</h1>
+            <p class="text-gray-600">Efetue seu login na sua conta</p>
+        </div>
+
+        <!-- Mensagem de feedback (Regra 1 - Visibilidade do Status) -->
+        <div id="mensagem-feedback" role="alert" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- Login social -->
+        <div class="mb-6">
+            <p class="text-center text-gray-600 text-sm mb-3">Ou conecte-se com:</p>
+            <div class="flex justify-center gap-4">
+                <button 
+                    type="button"
+                    onclick="loginSocial('google')" 
+                    class="botao-social w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center hover:shadow-lg transition-all focus:outline-none"
+                    aria-label="Login com Google"
+                    title="Conectar com sua conta Google">
+                    <span class="text-blue-500 font-bold text-lg">G</span>
+                </button>
+                <button 
+                    type="button"
+                    onclick="loginSocial('facebook')" 
+                    class="botao-social w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center hover:shadow-lg transition-all focus:outline-none"
+                    aria-label="Login com Facebook"
+                    title="Conectar com sua conta Facebook">
+                    <span class="text-blue-800 font-bold text-lg">f</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Divisor -->
+        <div class="flex items-center gap-3 mb-6">
+            <div class="flex-1 border-t border-gray-300"></div>
+            <span class="text-gray-400 text-xs">OU</span>
+            <div class="flex-1 border-t border-gray-300"></div>
+        </div>
+
+        <!-- Formulário de login -->
+        <form id="loginForm" class="space-y-4 bg-white p-6 rounded-xl shadow-lg" novalidate>
+            <!-- Campo: Email -->
+            <div>
+                <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">
+                    E-mail <span class="obrigatorio">*</span>
+                </label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email"
+                    placeholder="seu.email@exemplo.com"
+                    aria-label="Endereço de e-mail"
+                    aria-required="true"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                    required>
+                <span id="erro-email" class="text-sm text-red-600 hidden" role="alert"></span>
+            </div>
+
+            <!-- Campo: Senha -->
+            <div>
+                <label for="senha" class="block text-sm font-semibold text-gray-700 mb-2">
+                    Senha <span class="obrigatorio">*</span>
+                    <span class="tooltip text-gray-400 cursor-help ml-1">
+                        ℹ️
+                        <span class="tooltiptext">Digite a senha associada à sua conta</span>
+                    </span>
+                </label>
+                <input 
+                    type="password" 
+                    id="senha" 
+                    name="senha"
+                    placeholder="••••••••"
+                    aria-label="Senha"
+                    aria-required="true"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                    required>
+                <span id="erro-senha" class="text-sm text-red-600 hidden" role="alert"></span>
+            </div>
+
+            <!-- Manter conectado + Recuperar senha -->
+            <div class="flex items-center justify-between pt-2">
+                <div class="flex items-center">
+                    <input 
+                        type="checkbox" 
+                        id="manter" 
+                        name="manter"
+                        class="w-4 h-4 text-blue-500 rounded">
+                    <label for="manter" class="ml-2 text-sm text-gray-700">
+                        Manter-me conectado
+                    </label>
+                </div>
+                <a href="#" class="text-sm text-blue-500 hover:text-blue-600 font-semibold focus:outline-none focus:underline">
+                    Esqueci minha senha
+                </a>
+            </div>
+            
+            <!-- Botões -->
+            <div class="flex gap-3 pt-4">
+                <button 
+                    type="button"
+                    id="btnCancelar"
+                    class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-400 transition-all duration-300 focus:outline-none"
+                    aria-label="Cancelar login e voltar">
+                    Cancelar
+                </button>
+                <button 
+                    type="submit"
+                    id="btnSubmit"
+                    class="flex-1 bg-gradient-to-r from-blue-500 to-pink-500 text-white py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                    aria-label="Fazer login">
+                    Acessar
+                </button>
+            </div>
+        </form>
+
+        <!-- Link para cadastro e voltar (Regra 3 - Controle do usuário) -->
+        <div class="space-y-3 mt-6">
+            <p class="text-center text-gray-600 text-sm">
+                Ainda não é cadastrado? 
+                <a href="cadastro.html" class="text-blue-500 hover:text-blue-600 font-semibold focus:outline-none focus:underline">Clique aqui!</a>
+            </p>
+
+            <a href="index.html" class="block text-center text-gray-500 text-sm hover:text-gray-700 focus:outline-none focus:underline">
+                ← Voltar para a página inicial
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Regra 1: Visibilidade do Status - Funções de feedback
+        function mostrarMensagem(tipo, mensagem) {
+            const container = document.getElementById('mensagem-feedback');
+            container.innerHTML = '';
+            const div = document.createElement('div');
+            div.setAttribute('role', 'alert');
+            div.setAttribute('aria-live', 'polite');
+            
+            if (tipo === 'erro') {
+                div.className = 'mensagem-erro';
+            } else if (tipo === 'sucesso') {
+                div.className = 'mensagem-sucesso';
+            } else if (tipo === 'info') {
+                div.className = 'mensagem-info';
+            }
+            
+            div.textContent = mensagem;
+            container.appendChild(div);
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function limparMensagem(campo) {
+            const erro = document.getElementById(`erro-${campo}`);
+            if (erro) {
+                erro.classList.add('hidden');
+                erro.textContent = '';
+            }
+        }
+
+        function mostrarErro(campo, mensagem) {
+            const erro = document.getElementById(`erro-${campo}`);
+            if (erro) {
+                erro.textContent = mensagem;
+                erro.classList.remove('hidden');
+            }
+        }
+
+        // Regra 4: Prevenção de erros - Validações
+        function validarEmail(email) {
+            limparMensagem('email');
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email || !regex.test(email)) {
+                mostrarErro('email', 'E-mail inválido. Use o formato: seu.email@exemplo.com');
+                return false;
+            }
+            return true;
+        }
+
+        function validarSenha(senha) {
+            limparMensagem('senha');
+            if (!senha || senha.length < 1) {
+                mostrarErro('senha', 'Digite sua senha');
+                return false;
+            }
+            return true;
+        }
+
+        // Validação em tempo real (Regra 4 - Prevenção de erros)
+        document.getElementById('email').addEventListener('blur', function() {
+            validarEmail(this.value);
+        });
+
+        document.getElementById('senha').addEventListener('blur', function() {
+            validarSenha(this.value);
+        });
+
+        // Regra 3: Controle do usuário - Botão cancelar
+        document.getElementById('btnCancelar').addEventListener('click', function() {
+            if (confirm('Tem certeza que deseja cancelar?')) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Regra 1 + 4 + 8: Feedback ao enviar formulário
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const senha = document.getElementById('senha').value;
+            
+            // Validar campos
+            let válido = true;
+            válido = validarEmail(email) && válido;
+            válido = validarSenha(senha) && válido;
+            
+            if (!válido) {
+                mostrarMensagem('erro', '❌ Por favor, corrija os erros acima antes de continuar.');
+                return;
+            }
+            
+            // Mostrar carregamento
+            const btnSubmit = document.getElementById('btnSubmit');
+            const textoOriginal = btnSubmit.textContent;
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = '<span class="spinner"></span>Entrando...';
+            
+            // Chamar API backend
+            try {
+                console.log('Tentando login:', email);
+                const resultado = await petalsAPI.login(email, senha);
+                console.log('Resultado do login:', resultado);
+                
+                                if (resultado.sucesso) {
+                    // Salvar usuário e token localmente
+                                        localStorage.setItem('usuarioPetalas', JSON.stringify(resultado.usuario));
+                                        // Garantir token presente (algumas versões do cliente salvam token separadamente)
+                                        if (resultado.token) {
+                                            localStorage.setItem('token_petalas', resultado.token);
+                                        }
+                    localStorage.setItem('estaLogado', 'true');
+                    
+                    // Sucesso
+                    mostrarMensagem('sucesso', '✅ Login realizado com sucesso! Bem-vindo!');
+                    
+                    // Redirecionar após 2 segundos
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                }
+            } catch (error) {
+                console.error('Erro no login:', error);
+                mostrarMensagem('erro', '❌ ' + (error.message || 'Erro ao fazer login. Tente novamente.'));
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = textoOriginal;
+            }
+        });
+
+        // Regra 6: Flexibilidade - Enter para enviar (atalho)
+        document.getElementById('loginForm').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey && e.target.type !== 'textarea') {
+                e.preventDefault();
+                this.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // Sistema de Login Social
+        function loginSocial(provedor) {
+            // Mostrar carregamento
+            mostrarMensagem('info', `🔄 Conectando com ${provedor.toUpperCase()}...`);
+            
+            setTimeout(() => {
+                try {
+                    const usuario = {
+                        email: `usuario_${provedor}@gmail.com`,
+                        nome: `Usuário ${provedor}`,
+                        logado: true,
+                        provedor: provedor,
+                        dataLogin: new Date().toISOString()
+                    };
+                    
+                    localStorage.setItem('usuarioPetalas', JSON.stringify(usuario));
+                    localStorage.setItem('estaLogado', 'true');
+                    
+                    mostrarMensagem('sucesso', `✅ Login com ${provedor} realizado! Bem-vindo!`);
+                    
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } catch (erro) {
+                    mostrarMensagem('erro', `❌ Erro ao conectar com ${provedor}. Tente novamente.`);
+                }
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

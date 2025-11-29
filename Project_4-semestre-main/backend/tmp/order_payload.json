@@ -1,0 +1,1 @@
+{"itens":[{"id":1,"quantidade":1,"precoNumerico":25.9}],"endereco":{"cep":"01234-567","rua":"Rua das Flores","numero":"123","complemento":"Apt 1","bairro":"Centro","cidade":"São Paulo","estado":"SP"},"notaEntrega":"Teste finaliza","metodoPagamento":"pix","subtotal":25.9,"frete":10,"desconto":0,"total":35.9}
